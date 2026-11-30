@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { LegalPage } from "../components/LegalPage";
+import { LegalPage } from "@/components/layout/LegalPage";
 
-export const metadata: Metadata = { title: "Credits — CarNAQ", description: "Where the photographs on the CarNAQ site come from." };
+export const metadata: Metadata = { title: "Credits", description: "Where the photographs on the CarNAQ site come from." };
 
 const FILE = "https://commons.wikimedia.org/wiki/File:";
 const commons = [
@@ -31,6 +31,11 @@ export default function Credits() {
           </li>
         ))}
       </ul>
+      <p>
+        The platform preview shows screens from the CarNAQ prototype running on sample data. One car photograph in the owner
+        dashboard screen was missing in that prototype build because of a broken image link; it shows the Honda City photograph
+        above, which the later prototype uses for the same listing.
+      </p>
       <p>Product names and logos shown in photographs are trademarks of their owners. CarNAQ is not affiliated with any car maker.</p>
     </LegalPage>
   );

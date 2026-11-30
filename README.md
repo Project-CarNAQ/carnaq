@@ -1,8 +1,9 @@
-# CarNAQ — pre-launch site and waitlist
+# CarNAQ: pre-launch website and early access list
 
-The public landing page for CarNAQ, a Shariah-compliant platform for co-owning cars in Pakistan.
-It is a Next.js 16 app (App Router, TypeScript, plain CSS) meant to be deployed on Vercel. Waitlist sign-ups are
-stored in a Google Sheet.
+The public pre-launch site for CarNAQ, a Shariah-conscious platform for shared vehicle ownership through real-world
+asset tokenization, starting in Pakistan. It is built to the CarNAQ pre-launch blueprint with Next.js 16 (App Router,
+TypeScript, plain CSS, Zod) and is meant to be deployed on Vercel. Registrations and contact messages are stored in a
+Google Sheet.
 
 ## Run it locally
 
@@ -11,52 +12,75 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-With no environment variables set, `npm run dev` accepts sign-ups and only logs them to the terminal, so the form
-can be tried without the Sheet. A production build (`npm run build && npm start`) refuses sign-ups until the Sheet
-is configured.
+With no environment variables set, `npm run dev` accepts registrations and messages and only logs them to the
+terminal, so the forms can be tried without the Sheet. A production build (`npm run build && npm start`) refuses
+them until the Sheet is configured.
 
 ## Where things are
 
 | Path | What it is |
 | --- | --- |
-| `app/page.tsx` | The landing page: every section and all its copy |
-| `app/globals.css` | The design system: colours, type, buttons, cards and every section's layout |
-| `app/components/` | Nav, waitlist form, listing rail, scroll reveal, footer |
-| `app/api/waitlist/route.ts` | `POST /api/waitlist`: validates a sign-up and forwards it to the Sheet |
-| `google-apps-script/Code.gs` | The Apps Script that appends sign-ups to the Sheet |
-| `app/privacy`, `app/terms`, `app/credits` | Short legal and credit pages |
-| `public/photos`, `public/img` | Photographs and the CarNAQ logo |
+| `lib/content.ts` | **All homepage copy**, section by section. Edit words here. |
+| `lib/site.ts` | Site name, title, description, disclaimer, navigation, contact settings |
+| `lib/validations.ts` | Zod schemas shared by the forms and the API |
+| `lib/sheets.ts` | Server-only: sends records to the Sheet, rate limiting |
+| `components/sections/` | Hero, Opportunity, Solution, HowItWorks, ParticipationModels, Trust, ProductPreview, Vision, Waitlist, FAQ |
+| `components/layout/` | Navbar, Footer, the frame for supporting pages |
+| `app/globals.css` | The design system: navy, ivory and gold, type, components |
+| `app/api/waitlist`, `app/api/contact` | Server endpoints that validate and store submissions |
+| `app/privacy-policy`, `app/terms`, `app/contact`, `app/credits` | Supporting pages |
+| `app/opengraph-image.tsx`, `app/sitemap.ts`, `app/robots.ts` | Share image, sitemap, robots.txt |
+| `google-apps-script/Code.gs` | The Apps Script that writes to the Sheet |
+| `public/preview/` | Real screenshots from the CarNAQ prototype |
 
-## Set up the waitlist Sheet (once)
+## Claims and copy rules
 
-1. Create a Google Sheet, for example "CarNAQ waitlist". Open **Extensions → Apps Script** and paste in
-   `google-apps-script/Code.gs`.
-2. In Apps Script, open **Project Settings → Script properties** and add `WAITLIST_SECRET` with a long random
-   value. You can generate one with `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`.
-3. Click **Deploy → New deployment → Web app**, set *Execute as: Me* and *Who has access: Anyone*, then deploy.
-   Copy the web app URL that ends in `/exec`.
-4. Each time you change the script, deploy a new version under **Manage deployments**. Otherwise the old code keeps
-   running.
+The copy follows the blueprint's safeguards. Keep them when you edit `lib/content.ts`:
 
-Sign-ups land on a `Waitlist` tab with these columns: time, email, name, city, role, consent time and source. An email that
-is already on the list is not added twice.
+- Say "Shariah-conscious" or "designed with Shariah principles in mind". Never say "certified" or "approved"
+  until a qualified authority has granted it and allowed you to publish it.
+- Never promise fixed or guaranteed returns, and never present simulated figures as performance.
+- Label prototype, testnet and planned features as such. The Trust section's `status` field does this.
+- Don't describe a token as legal title to a vehicle.
+- Don't publish market statistics without a cited, dated source.
+
+The privacy policy and terms are marked as drafts. Have them reviewed before launch.
+
+## Set up the Sheet (once)
+
+1. Create a Google Sheet, for example "CarNAQ early access". Open **Extensions → Apps Script**, paste in
+   `google-apps-script/Code.gs` and save.
+2. In **Project Settings → Script properties**, add `WAITLIST_SECRET` with a long random value. You can generate
+   one with `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`.
+3. Choose **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*. Copy the URL
+   that ends in `/exec`.
+4. After any change to the script, deploy a new version under **Manage deployments**.
+
+Registrations go to a `Waitlist` tab with these columns: time, email, full name, phone, city, interest, consent,
+consent time, status and source. Emails are stored lower-cased, and a repeat registration is not added twice. Contact
+messages go to a `Messages` tab.
 
 ## Deploy on Vercel
 
-1. Push this folder to a GitHub repository, then in Vercel choose **Add New → Project** and import it. The
-   defaults are correct for Next.js.
+1. Import the GitHub repository in Vercel. The defaults are correct for Next.js.
 2. Under **Settings → Environment Variables**, add:
-   - `GOOGLE_SHEETS_WEBHOOK_URL`: the Apps Script `/exec` URL
-   - `WAITLIST_SECRET`: the same value as the script property
-   - `NEXT_PUBLIC_SITE_URL` (optional): the site's public URL, for example `https://carnaq.com`
-3. Deploy. To count visits, turn on **Analytics** in the Vercel project. The site already includes the script,
-   and it sets no cookies.
+   - `GOOGLE_SHEETS_WEBHOOK_URL`: the Apps Script `/exec` URL (required)
+   - `WAITLIST_SECRET`: the same value as the script property (required)
+   - `NEXT_PUBLIC_SITE_URL`: the site's public URL, used for canonical links, the sitemap and share cards
+   - `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LINKEDIN_URL`: CarNAQ's real contact email and LinkedIn page. They
+     appear in the footer and on `/contact` once set.
+3. Deploy, then turn on **Analytics** in the Vercel project. It sets no cookies.
+4. Add the site to Google Search Console and submit `/sitemap.xml`.
 
-`.env.example` lists the same variables, so you can copy it to `.env.local` and test against the real Sheet
-locally.
+## Prototype screenshots
+
+`public/preview/` holds screens from the CarNAQ prototype (`carnaq-frontend`), captured at 1440×900 on its built-in
+sample data: the investor portfolio, the buy-tokens dialog, the owner dashboard and the admin overview. One change was
+made: a Honda City image that the prototype linked to a web page instead of an image file was replaced with the
+Honda City photograph the later prototype bundles. The site captions them as prototype screens with simulated figures.
+Replace them with fresh captures as the product moves on, keeping the file names.
 
 ## Photographs
 
-The large photographs are from Unsplash (Unsplash License). The five car photographs in the marketplace preview
-are from Wikimedia Commons; `/credits` links each one to its licence. Replace any of them in `public/photos` or
-`public/img`, keeping the file names, or update the imports at the top of `app/page.tsx`.
+The large photographs are from Unsplash (Unsplash License). The car photographs credited on `/credits` are from
+Wikimedia Commons.
