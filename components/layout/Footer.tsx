@@ -6,6 +6,7 @@ export function Footer({ home = true }: { home?: boolean }) {
     ["Early Access", base + "#early-access"],
     ["Contact", "/contact"],
     ...(site.contactEmail ? [[site.contactEmail, `mailto:${site.contactEmail}`]] : []),
+    ...(site.instagram ? [["Instagram", site.instagram]] : []),
     ...(site.linkedin ? [["LinkedIn", site.linkedin]] : []),
   ];
   const columns = [

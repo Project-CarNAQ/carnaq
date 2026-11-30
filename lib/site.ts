@@ -13,6 +13,7 @@ export const site = {
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
   /** Official social profiles. Shown in the footer when set. */
   linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || "",
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/carnaq.pakistan/",
   disclaimer:
     "CarNAQ is currently in its pre-launch development phase. Information presented on this website is for general informational purposes only and does not constitute an offer, solicitation, or recommendation to invest. No investment opportunities or financial returns are being offered or guaranteed through this website. Any future participation will be subject to applicable legal, regulatory, contractual, and Shariah requirements.",
 };

@@ -18,11 +18,19 @@ export default function Contact() {
             We’d like to hear from you, whether you have a question about how CarNAQ will work, want to explore a partnership,
             or need to change or remove your early access registration.
           </p>
-          {(site.contactEmail || site.linkedin) && (
+          {(site.contactEmail || site.instagram || site.linkedin) && (
             <ul className="plain">
               {site.contactEmail && (
                 <li>
                   Email: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+                </li>
+              )}
+              {site.instagram && (
+                <li>
+                  Instagram:{" "}
+                  <a href={site.instagram} target="_blank" rel="noopener noreferrer">
+                    @carnaq.pakistan
+                  </a>
                 </li>
               )}
               {site.linkedin && (
