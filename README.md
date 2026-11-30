@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CarNAQ — pre-launch site and waitlist
 
-## Getting Started
+The public landing page for CarNAQ, a Shariah-compliant platform for co-owning cars in Pakistan.
+It is a Next.js 16 app (App Router, TypeScript, plain CSS) meant to be deployed on Vercel. Waitlist sign-ups are
+stored in a Google Sheet.
 
-First, run the development server:
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no environment variables set, `npm run dev` accepts sign-ups and only logs them to the terminal, so the form
+can be tried without the Sheet. A production build (`npm run build && npm start`) refuses sign-ups until the Sheet
+is configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+| --- | --- |
+| `app/page.tsx` | The landing page: every section and all its copy |
+| `app/globals.css` | The design system: colours, type, buttons, cards and every section's layout |
+| `app/components/` | Nav, waitlist form, listing rail, scroll reveal, footer |
+| `app/api/waitlist/route.ts` | `POST /api/waitlist`: validates a sign-up and forwards it to the Sheet |
+| `google-apps-script/Code.gs` | The Apps Script that appends sign-ups to the Sheet |
+| `app/privacy`, `app/terms`, `app/credits` | Short legal and credit pages |
+| `public/photos`, `public/img` | Photographs and the CarNAQ logo |
 
-## Learn More
+## Set up the waitlist Sheet (once)
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Google Sheet, for example "CarNAQ waitlist". Open **Extensions → Apps Script** and paste in
+   `google-apps-script/Code.gs`.
+2. In Apps Script, open **Project Settings → Script properties** and add `WAITLIST_SECRET` with a long random
+   value. You can generate one with `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`.
+3. Click **Deploy → New deployment → Web app**, set *Execute as: Me* and *Who has access: Anyone*, then deploy.
+   Copy the web app URL that ends in `/exec`.
+4. Each time you change the script, deploy a new version under **Manage deployments**. Otherwise the old code keeps
+   running.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sign-ups land on a `Waitlist` tab with these columns: time, email, name, city, role, consent time and source. An email that
+is already on the list is not added twice.
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this folder to a GitHub repository, then in Vercel choose **Add New → Project** and import it. The
+   defaults are correct for Next.js.
+2. Under **Settings → Environment Variables**, add:
+   - `GOOGLE_SHEETS_WEBHOOK_URL`: the Apps Script `/exec` URL
+   - `WAITLIST_SECRET`: the same value as the script property
+   - `NEXT_PUBLIC_SITE_URL` (optional): the site's public URL, for example `https://carnaq.com`
+3. Deploy. To count visits, turn on **Analytics** in the Vercel project. The site already includes the script,
+   and it sets no cookies.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`.env.example` lists the same variables, so you can copy it to `.env.local` and test against the real Sheet
+locally.
+
+## Photographs
+
+The large photographs are from Unsplash (Unsplash License). The five car photographs in the marketplace preview
+are from Wikimedia Commons; `/credits` links each one to its licence. Replace any of them in `public/photos` or
+`public/img`, keeping the file names, or update the imports at the top of `app/page.tsx`.
