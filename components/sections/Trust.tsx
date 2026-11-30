@@ -1,52 +1,45 @@
-import Image from "next/image";
-import workshop from "@/public/photos/workshop.jpg";
-import { trust, type PillarStatus } from "@/lib/content";
+import { trust, chapters, type PillarStatus } from "@/lib/content";
+import { ChapterLabel, Panel, Rich } from "@/components/ui/Rich";
 
 const tagClass: Record<PillarStatus, string> = { Prototype: "tag--prototype", Testnet: "tag--testnet", Planned: "tag--planned" };
 
 export function Trust() {
+  const c = chapters[5];
   return (
-    <section className="section light" id="trust" aria-labelledby="trust-title">
-      <div className="wrap split split--media-left">
-        <div className="split__copy">
-          <div className="head reveal">
-            <p className="eyebrow">{trust.eyebrow}</p>
-            <h2 className="h2" id="trust-title">
-              {trust.title}
-            </h2>
-            <p className="lead">{trust.body}</p>
-          </div>
-          <ol className="pillars">
-            {trust.pillars.map((p, i) => (
-              <li className="pillar reveal" key={p.title}>
-                <span className="pillar__num">0{i + 1}</span>
-                <div className="pillar__body">
-                  <h3 className="h4">{p.title}</h3>
-                  <p className="body">{p.text}</p>
-                </div>
-                <span className={`tag ${tagClass[p.status]}`}>
-                  <i aria-hidden="true" />
-                  {p.status}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="legend small reveal">
-            {(Object.keys(trust.legend) as PillarStatus[]).map((k) => (
-              <span key={k}>
-                <span className={`tag ${tagClass[k]}`}>
-                  <i aria-hidden="true" />
-                  {k}
-                </span>
-                {trust.legend[k]}
+    <section className="chapter" id={c.id} aria-labelledby="trust-title">
+      <Panel stage={9} side="left" className="panel--tall">
+        <ChapterLabel n={c.n} name={c.name} />
+        <h2 className="h2" id="trust-title">
+          <Rich text={trust.title} />
+        </h2>
+        <p className="lead">{trust.body}</p>
+        <ol className="pillars">
+          {trust.pillars.map((p, i) => (
+            <li className="pillar" key={p.title}>
+              <span className="pillar__n">0{i + 1}</span>
+              <span className="pillar__body">
+                <strong>{p.title}</strong>
+                <span className="body">{p.text}</span>
               </span>
-            ))}
-          </p>
-        </div>
-        <div className="split__media reveal">
-          <Image src={workshop} alt="A car being inspected in a dimly lit workshop" fill sizes="(max-width: 959px) 100vw, 45vw" placeholder="blur" />
-        </div>
-      </div>
+              <span className={`tag ${tagClass[p.status]}`}>
+                <i aria-hidden="true" />
+                {p.status}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <ul className="tag-legend small">
+          {(Object.keys(trust.legend) as PillarStatus[]).map((k) => (
+            <li key={k}>
+              <span className={`tag ${tagClass[k]}`}>
+                <i aria-hidden="true" />
+                {k}
+              </span>
+              {trust.legend[k]}
+            </li>
+          ))}
+        </ul>
+      </Panel>
     </section>
   );
 }

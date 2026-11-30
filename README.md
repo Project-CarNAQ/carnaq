@@ -33,6 +33,31 @@ them until the Sheet is configured.
 | `google-apps-script/Code.gs` | The Apps Script that writes to the Sheet |
 | `public/preview/` | Real screenshots from the CarNAQ prototype |
 
+## The 3D journey
+
+The homepage is a scroll-driven 3D experience in nine chapters. A fixed WebGL layer (`components/three/Experience.tsx`,
+plain three.js) sits behind the page, and every panel on the page carries `data-stage="n"`. As a panel crosses the
+middle of the screen, the camera orbits to that stage's keyframe (`KEYS`). The car's 43,000 points blend into that
+stage's shape (`STAGE_SHAPES` in `components/three/shaders.ts`):
+
+| Stage | Panel | The scene |
+| --- | --- | --- |
+| 0 | Welcome | The car assembles in gold |
+| 1 | The opportunity | One slice of the car (one share) lights up |
+| 2 | Introducing CarNAQ | Rear three-quarter view |
+| 3–6 | How it works | A scan sweeps the car, it turns gold (valuation), breaks into 100 token cubes, then splits between owners |
+| 7–8 | Participation models | Owner and investor clusters, then the buyback moves tokens to the owner |
+| 9 | Trust | Tokens form a turning ledger ring |
+| 10–12 | Preview, vision, early access | The car reassembles; dust streams past for the vision chapter |
+
+- The point cloud is `public/3d/car-points.bin` (301 KB). It was sampled offline from the CC BY 4.0
+  [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) model and is
+  credited on `/credits`.
+- Phones draw 24,000 points.
+- With `prefers-reduced-motion`, the scene follows the scroll but doesn't drift, turn or twinkle.
+- Without WebGL, a still photograph of a car stands in.
+- To change what happens in a chapter, edit `KEYS` and `STAGE_SHAPES` and the matching panel's `data-stage`.
+
 ## Claims and copy rules
 
 The copy follows the blueprint's safeguards. Keep them when you edit `lib/content.ts`:

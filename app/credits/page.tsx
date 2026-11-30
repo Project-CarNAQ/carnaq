@@ -32,6 +32,13 @@ export default function Credits() {
         ))}
       </ul>
       <p>
+        The 3D car is a point cloud sampled from the{" "}
+        <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> model by
+        Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, used under{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. It was converted to points
+        and recoloured; only its shape is used.
+      </p>
+      <p>
         The platform preview shows screens from the CarNAQ prototype running on sample data. One car photograph in the owner
         dashboard screen was missing in that prototype build because of a broken image link; it shows the Honda City photograph
         above, which the later prototype uses for the same listing.

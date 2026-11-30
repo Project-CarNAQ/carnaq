@@ -1,33 +1,28 @@
-import { waitlist } from "@/lib/content";
+import { waitlist, chapters } from "@/lib/content";
+import { ChapterLabel, Panel, Rich } from "@/components/ui/Rich";
 import { WaitlistForm } from "./WaitlistForm";
 import { Check } from "@/components/ui/Icons";
 
 export function Waitlist() {
+  const c = chapters[8];
   return (
-    <section className="section dark" id="early-access" aria-labelledby="early-access-title">
-      <div className="wrap join__grid">
-        <div className="join__copy reveal">
-          <div className="head">
-            <p className="eyebrow">{waitlist.eyebrow}</p>
-            <h2 className="h2" id="early-access-title">
-              {waitlist.title}
-            </h2>
-            <p className="lead">{waitlist.body}</p>
-          </div>
-          <ul className="join__points">
-            {["Product updates as we build", "Launch announcements before anyone else", "Invitations to the early rollout"].map((t) => (
-              <li key={t}>
-                <Check />
-                <span>{t}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="small">{waitlist.support}</p>
-        </div>
-        <div className="reveal">
-          <WaitlistForm />
-        </div>
-      </div>
+    <section className="chapter" id={c.id} aria-labelledby="early-access-title">
+      <Panel stage={12} side="right" className="panel--tall">
+        <ChapterLabel n={c.n} name={c.name} />
+        <h2 className="h2" id="early-access-title">
+          <Rich text={waitlist.title} />
+        </h2>
+        <p className="lead">{waitlist.body}</p>
+        <ul className="join-points">
+          {waitlist.points.map((t) => (
+            <li key={t}>
+              <Check />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <WaitlistForm />
+      </Panel>
     </section>
   );
 }

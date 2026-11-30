@@ -1,30 +1,40 @@
-import { steps } from "@/lib/content";
+import { steps, chapters } from "@/lib/content";
+import { ChapterLabel, Panel, Rich } from "@/components/ui/Rich";
 import { Info } from "@/components/ui/Icons";
 
+/* Four screens, one per step: the car is scanned, valued, broken into 100 tokens, then shared out. */
 export function HowItWorks() {
+  const c = chapters[3];
   return (
-    <section className="section light" id="how-it-works" aria-labelledby="how-title">
-      <div className="wrap">
-        <div className="head reveal">
-          <p className="eyebrow">{steps.eyebrow}</p>
-          <h2 className="h2" id="how-title">
-            {steps.title}
-          </h2>
-        </div>
-        <ol className="steps">
-          {steps.items.map((s, i) => (
-            <li className="step" key={s.title}>
-              <span className="step__num">Step 0{i + 1}</span>
-              <h3 className="h4">{s.title}</h3>
-              <p className="body">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="note body reveal">
-          <Info />
-          <span>{steps.note}</span>
-        </p>
-      </div>
+    <section className="chapter" id={c.id} aria-labelledby="how-title">
+      {steps.items.map((s, i) => (
+        <Panel stage={3 + i} side="left" key={s.title}>
+          {i === 0 && (
+            <>
+              <ChapterLabel n={c.n} name={c.name} />
+              <h2 className="h2" id="how-title">
+                <Rich text={steps.title} />
+              </h2>
+            </>
+          )}
+          <article className="step">
+            <p className="step__n">{s.n}</p>
+            <h3 className="h3">{s.title}</h3>
+            <p className="lead">{s.text}</p>
+            <ol className="step__dots" aria-label={`Step ${i + 1} of ${steps.items.length}`}>
+              {steps.items.map((_, k) => (
+                <li key={k} className={k === i ? "is-on" : k < i ? "is-done" : ""} />
+              ))}
+            </ol>
+          </article>
+          {i === steps.items.length - 1 && (
+            <p className="note">
+              <Info />
+              <span>{steps.note}</span>
+            </p>
+          )}
+        </Panel>
+      ))}
     </section>
   );
 }

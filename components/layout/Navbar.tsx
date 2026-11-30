@@ -1,27 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { nav } from "@/lib/site";
+import { chapters } from "@/lib/content";
 
 /*
-  Transparent over the hero, solid navy once the page scrolls (always solid on inner pages). Below 960px the links
-  fold into a full-screen sheet that closes on Escape or on any link.
+  Fixed bar: the logo on the left; on the right, always visible at every width, the Join the waitlist button and the
+  menu button. The menu is a full-screen list of the journey's chapters. Other components open it by dispatching
+  window event "carnaq:menu".
 */
 export function Navbar({ home = true }: { home?: boolean }) {
-  const [solid, setSolid] = useState(!home);
   const [open, setOpen] = useState(false);
   const base = home ? "" : "/";
 
   useEffect(() => {
-    if (!home) return;
-    const onScroll = () => setSolid(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [home]);
+    const onOpen = () => setOpen(true);
+    window.addEventListener("carnaq:menu", onOpen);
+    return () => window.removeEventListener("carnaq:menu", onOpen);
+  }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    document.documentElement.classList.toggle("menu-open", open);
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
@@ -31,47 +29,74 @@ export function Navbar({ home = true }: { home?: boolean }) {
   const close = () => setOpen(false);
 
   return (
-    <header className={`nav${solid ? " is-solid" : ""}${open ? " is-open" : ""}`}>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <div className="wrap nav__bar">
+    <>
+      <header className="nav">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         <a className="nav__logo" href={home ? "#top" : "/"} aria-label="CarNAQ home" onClick={close}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/carnaq-logo.png" alt="CarNAQ" width={992} height={251} />
         </a>
-        <nav className="nav__links" aria-label="Main">
-          {nav.map((l) => (
-            <a key={l.href} href={base + l.href}>
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <a className="btn btn--gold btn--sm nav__cta" href={base + "#early-access"}>
-          Join Early Access
-        </a>
-        <button
-          className="nav__toggle"
-          type="button"
-          aria-expanded={open}
-          aria-controls="nav-sheet"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span />
-          <span />
-        </button>
-      </div>
-      <div className="nav__sheet" id="nav-sheet" hidden={!open}>
-        {nav.map((l) => (
-          <a key={l.href} href={base + l.href} onClick={close}>
-            {l.label}
+        <div className="nav__group">
+          <a className="btn btn--gold btn--nav" href={base + "#early-access"} onClick={close}>
+            Join the waitlist
           </a>
-        ))}
-        <a className="btn btn--gold btn--block" href={base + "#early-access"} onClick={close}>
-          Join the Early Access List
-        </a>
+          <button
+            className={`nav__menu${open ? " is-open" : ""}`}
+            type="button"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+      </header>
+
+      <div className="menu" id="site-menu" hidden={!open}>
+        <div className="menu__inner">
+          <p className="chapter-label">
+            <span aria-hidden="true" className="chapter-label__rule" />
+            The journey
+          </p>
+          <ol className="menu__chapters">
+            {chapters.map((c) => (
+              <li key={c.id}>
+                <a href={`${base}#${c.id}`} onClick={close}>
+                  <span className="menu__n">Chapter {c.n}</span>
+                  <span className="menu__name">{c.name}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <ul className="menu__links">
+            <li>
+              <a href={base + "#faq"} onClick={close}>
+                FAQ
+              </a>
+            </li>
+            <li>
+              <a href="/contact" onClick={close}>
+                Contact
+              </a>
+            </li>
+            <li>
+              <a href="/privacy-policy" onClick={close}>
+                Privacy Policy
+              </a>
+            </li>
+            <li>
+              <a href="/terms" onClick={close}>
+                Terms
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
-    </header>
+    </>
   );
 }
