@@ -20,6 +20,11 @@ export function ChapterLabel({ n, name }: { n: string; name: string }) {
   );
 }
 
+/* A stretch of scroll with no words, where the scene travels on into the next world (through cloud, see worlds.ts). */
+export function Flight() {
+  return <div className="flight" aria-hidden="true" />;
+}
+
 /*
   One screen-tall step of the journey. data-stage tells the 3D scene which stage to show while this panel is in the
   middle of the screen; side says where the words sit (the scene leaves room on that side).

@@ -105,6 +105,17 @@ function clusterCentres(owner: number[], split: number[]) {
   return centres;
 }
 
+/** Where each token's cube sits in every shape (xyz per token), for the solid cubes that fill the point shells. */
+export interface TokenCentres {
+  car: Float32Array; // the middle of the token's slice of the car
+  grid: Float32Array;
+  clusterA: Float32Array;
+  clusterB: Float32Array;
+  ring: Float32Array; // before the ring turns
+  ownerA: number[];
+  ownerB: number[];
+}
+
 export interface Shapes {
   token: Float32Array; // token index per point
   delay: Float32Array; // 0..1, stagger
@@ -115,7 +126,15 @@ export interface Shapes {
   ring: Float32Array;
   ownerA: Float32Array; // owner index per point, Musharakah
   ownerB: Float32Array; // owner index per point, after buyback
+  centres: TokenCentres;
 }
+
+const gridCentre = (t: number): [number, number, number] => [0, 0.65 + (4.5 - Math.floor(t / 10)) * 0.42, (4.5 - (t % 10)) * 0.42];
+const RING_R = 2.05;
+const ringCentre = (t: number): [number, number, number] => {
+  const ang = (t / TOKENS) * Math.PI * 2;
+  return [Math.cos(ang) * RING_R, 0.6 + Math.sin(ang * 3) * 0.12, Math.sin(ang) * RING_R];
+};
 
 export function buildShapes(cloud: CloudData): Shapes {
   const { count, car } = cloud;
@@ -157,9 +176,8 @@ export function buildShapes(cloud: CloudData): Shapes {
     p[(axis + 2) % 3] = v * CUBE;
 
     // 10 x 10 grid in the z-y plane, token 0 top-left (front of the car first)
-    const col = t % 10;
-    const row = Math.floor(t / 10);
-    grid.set([p[0], 0.65 + (4.5 - row) * 0.42 + p[1], (4.5 - col) * 0.42 + p[2]], i * 3);
+    const g = gridCentre(t);
+    grid.set([g[0] + p[0], g[1] + p[1], g[2] + p[2]], i * 3);
 
     const a = cA[t];
     clusterA.set([a[0] + p[0], a[1] + p[1], a[2] + p[2]], i * 3);
@@ -167,9 +185,8 @@ export function buildShapes(cloud: CloudData): Shapes {
     clusterB.set([b[0] + p[0], b[1] + p[1], b[2] + p[2]], i * 3);
 
     // ledger ring: tokens evenly round a circle with a gentle wave
-    const ang = (t / TOKENS) * Math.PI * 2;
-    const R = 2.05;
-    ring.set([Math.cos(ang) * R + p[0], 0.6 + Math.sin(ang * 3) * 0.12 + p[1], Math.sin(ang) * R + p[2]], i * 3);
+    const r = ringCentre(t);
+    ring.set([r[0] + p[0], r[1] + p[1], r[2] + p[2]], i * 3);
 
     const rx = hash(i * 1.37) * 2 - 1, ry = hash(i * 2.71) * 2 - 1, rz = hash(i * 5.13) * 2 - 1;
     rand.set([rx, ry, rz], i * 3);
@@ -179,5 +196,29 @@ export function buildShapes(cloud: CloudData): Shapes {
     ownerB[i] = ownB[t];
   }
 
-  return { token, delay, rand, grid, clusterA, clusterB, ring, ownerA, ownerB };
+  // the solid cubes: one per token, at the middle of its slice of the car and at its place in every token shape
+  const centres: TokenCentres = {
+    car: new Float32Array(TOKENS * 3),
+    grid: new Float32Array(TOKENS * 3),
+    clusterA: new Float32Array(TOKENS * 3),
+    clusterB: new Float32Array(TOKENS * 3),
+    ring: new Float32Array(TOKENS * 3),
+    ownerA: ownA,
+    ownerB: ownB,
+  };
+  const n = new Float32Array(TOKENS);
+  for (let i = 0; i < count; i++) {
+    const t = token[i];
+    n[t]++;
+    for (let k = 0; k < 3; k++) centres.car[t * 3 + k] += car[i * 3 + k];
+  }
+  for (let t = 0; t < TOKENS; t++) {
+    for (let k = 0; k < 3; k++) centres.car[t * 3 + k] /= Math.max(1, n[t]);
+    centres.grid.set(gridCentre(t), t * 3);
+    centres.clusterA.set(cA[t], t * 3);
+    centres.clusterB.set(cB[t], t * 3);
+    centres.ring.set(ringCentre(t), t * 3);
+  }
+
+  return { token, delay, rand, grid, clusterA, clusterB, ring, ownerA, ownerB, centres };
 }

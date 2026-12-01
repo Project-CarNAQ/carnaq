@@ -121,12 +121,22 @@ main, .footer, .page { position: relative; z-index: 1; }
 @media (max-width: 767px) { .chapter-pill { padding: 9px 16px 9px 12px; left: 12px; bottom: 12px; } .chapter-pill svg { width: 20px; height: 20px; } }
 
 /* ------------------------------------------------------------------ chapters and panels */
-.panel { min-height: 100svh; display: flex; align-items: center; padding-block: 120px; }
-/* a soft shade on the words' side, so text stays readable over the particles */
-.panel--left { background: linear-gradient(90deg, rgb(5 10 20 / 0.62) 0%, rgb(5 10 20 / 0.3) 38%, rgb(5 10 20 / 0) 62%); }
-.panel--right { background: linear-gradient(270deg, rgb(5 10 20 / 0.62) 0%, rgb(5 10 20 / 0.3) 38%, rgb(5 10 20 / 0) 62%); }
+.panel { position: relative; min-height: 100svh; display: flex; align-items: center; padding-block: 120px; }
+/* a soft shade on the words' side, so text stays readable over the scene; it comes and goes with the words */
+.panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--focus, 1); }
+.panel--left::before { background: linear-gradient(90deg, rgb(5 10 20 / 0.6) 0%, rgb(5 10 20 / 0.28) 38%, rgb(5 10 20 / 0) 62%); }
+.panel--right::before { background: linear-gradient(270deg, rgb(5 10 20 / 0.6) 0%, rgb(5 10 20 / 0.28) 38%, rgb(5 10 20 / 0) 62%); }
 .panel--tall { padding-block: 140px; }
-.panel__wrap { display: flex; }
+/* words pull into focus at the middle of the screen and soften away as they leave (ScrollFocus sets --focus) */
+.panel__wrap { position: relative; display: flex; opacity: var(--focus, 1); filter: var(--blur, none); }
+/* the stretches between some chapters, where the scene flies on through cloud into the next world */
+.flight { height: 80svh; }
+@media (prefers-reduced-motion: no-preference) {
+  /* on first load the camera flies in through a tunnel; the words arrive as it lands */
+  .js .panel--hero .reveal { transition-delay: 1.6s; }
+  .js .hero__foot { animation: foot-in 1s var(--ease) 2.2s both; }
+}
+@keyframes foot-in { from { opacity: 0; transform: translateY(16px); } }
 .panel--left .panel__content { max-width: 600px; }
 .panel--right .panel__wrap { justify-content: flex-end; }
 .panel--right .panel__content { max-width: 560px; }
@@ -296,9 +306,12 @@ select.input option { background: var(--navy); color: var(--ink); }
 /* ------------------------------------------------------------------ phones: the scene on top, words on glass below */
 @media (max-width: 767px) {
   /* the scene sits in the top half; the words sit below it on a shade that fades in under the scene */
-  .panel, .panel--left, .panel--right { align-items: flex-end; padding-top: 50svh; padding-bottom: 64px;
+  .panel { align-items: flex-end; padding-top: 50svh; padding-bottom: 64px; }
+  .panel::before, .panel--left::before, .panel--right::before {
     background: linear-gradient(to bottom, rgb(5 10 20 / 0) 0, rgb(5 10 20 / 0) 38svh, rgb(5 10 20 / 0.86) 54svh, rgb(5 10 20 / 0.86) 100%); }
-  .panel--tall, .panel--wide { padding-top: 40svh; background: linear-gradient(to bottom, rgb(5 10 20 / 0) 0, rgb(5 10 20 / 0) 28svh, rgb(5 10 20 / 0.86) 44svh, rgb(5 10 20 / 0.86) 100%); }
+  .panel--tall, .panel--wide { padding-top: 40svh; }
+  .panel--tall::before, .panel--wide::before { background: linear-gradient(to bottom, rgb(5 10 20 / 0) 0, rgb(5 10 20 / 0) 28svh, rgb(5 10 20 / 0.86) 44svh, rgb(5 10 20 / 0.86) 100%); }
+  .flight { height: 60svh; }
   .panel--right .panel__wrap { justify-content: flex-start; }
   .panel--hero { padding-top: 46svh; }
   .chapter-pill { display: none; }

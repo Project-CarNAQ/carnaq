@@ -35,28 +35,45 @@ them until the Sheet is configured.
 
 ## The 3D journey
 
-The homepage is a scroll-driven 3D experience in nine chapters. A fixed WebGL layer (`components/three/Experience.tsx`,
-plain three.js) sits behind the page, and every panel on the page carries `data-stage="n"`. As a panel crosses the
-middle of the screen, the camera orbits to that stage's keyframe (`KEYS`). The car's 43,000 points blend into that
-stage's shape (`STAGE_SHAPES` in `components/three/shaders.ts`):
+The homepage is a scroll-driven 3D journey in nine chapters: a drive along a road through a series of worlds, with
+the CarNAQ car riding along as a cloud of gold points. A fixed WebGL layer (`components/three/Experience.tsx`, plain
+three.js) sits behind the page, and every panel on the page carries `data-stage="n"`. As a panel crosses the middle of
+the screen:
 
-| Stage | Panel | The scene |
-| --- | --- | --- |
-| 0 | Welcome | The car assembles in gold |
-| 1 | The opportunity | One slice of the car (one share) lights up |
-| 2 | Introducing CarNAQ | Rear three-quarter view |
-| 3–6 | How it works | A scan sweeps the car, it turns gold (valuation), breaks into 100 token cubes, then splits between owners |
-| 7–8 | Participation models | Owner and investor clusters, then the buyback moves tokens to the owner |
-| 9 | Trust | Tokens form a turning ledger ring |
-| 10–12 | Preview, vision, early access | The car reassembles; dust streams past for the vision chapter |
+- the camera orbits to that stage's keyframe (`KEYS`);
+- the car's 43,000 points blend into that stage's shape (`STAGE_SHAPES` in `components/three/shaders.ts`), and once the
+  car has come apart each token also gets a solid block;
+- the world changes to that stage's sky, sun, ground and horizon (`WORLDS` and `STAGE_WORLD` in
+  `components/three/worlds.ts`);
+- the road streams past: scrolling is travelling, and glossy blocks drift by.
 
+| Stage | Panel | The scene | World |
+| --- | --- | --- | --- |
+| 0 | Welcome | The camera flies in through a tunnel of blocks; the car assembles in gold | Midnight gold |
+| 1 | The opportunity | One slice of the car (one share) lights up | Royal blue |
+| 2 | Introducing CarNAQ | Rear three-quarter view | Royal blue |
+| 3–4 | How it works | A scan sweeps the car, then it turns gold (valuation) | Sunset sea |
+| 5–6 | How it works | It breaks into 100 token blocks, then splits between owners | Rose dusk |
+| 7–8 | Participation models | Owner and investor clusters, then the buyback moves tokens to the owner | Amber dunes |
+| 9 | Trust | Tokens form a turning ledger ring | Gold cliffs |
+| 10 | Platform preview | The car reassembles and steps back | Starfield |
+| 11 | Vision | Head on, stars streaming past | Light speed |
+| 12 | Early access | The car beside the form | Gold dawn |
+
+- The `<Flight />` stretches (no words) between Solution and How it works, inside How it works, and before Trust are
+  where the camera flies through cloud into the next world (`CLOUD_AT`).
+- A final pass adds the cloud, film grain, colour fringing at the edges and a vignette.
+- Words pull into focus as they reach the middle of the screen and blur away as they leave (`ScrollFocus`).
 - The point cloud is `public/3d/car-points.bin` (301 KB). It was sampled offline from the CC BY 4.0
   [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) model and is
   credited on `/credits`.
-- Phones draw 24,000 points.
-- With `prefers-reduced-motion`, the scene follows the scroll but doesn't drift, turn or twinkle.
+- Phones draw 24,000 points, fewer blocks and no anti-aliasing. Any device that can't hold about 30 frames a second
+  drops to a lower resolution after a few seconds.
+- With `prefers-reduced-motion` there is no opening flight, no blur on the words, and the scene follows the scroll
+  without drifting, turning or twinkling.
 - Without WebGL, a still photograph of a car stands in.
-- To change what happens in a chapter, edit `KEYS` and `STAGE_SHAPES` and the matching panel's `data-stage`.
+- To change what happens in a chapter, edit `KEYS`, `STAGE_SHAPES` and `STAGE_WORLD`, and the matching panel's
+  `data-stage`.
 
 ## Claims and copy rules
 

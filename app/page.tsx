@@ -2,6 +2,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ChapterIndicator } from "@/components/layout/ChapterIndicator";
 import { Reveal } from "@/components/ui/Reveal";
+import { ScrollFocus } from "@/components/ui/ScrollFocus";
+import { Flight } from "@/components/ui/Rich";
 import { Experience } from "@/components/three/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Opportunity } from "@/components/sections/Opportunity";
@@ -16,7 +18,8 @@ import { FAQ } from "@/components/sections/FAQ";
 
 /*
   The homepage: a fixed 3D scene behind nine chapters. Each chapter's panels tell the scene which stage to show
-  (data-stage); all copy lives in lib/content.ts.
+  (data-stage); the Flight stretches between some chapters are where the scene flies through cloud into a new world.
+  All copy lives in lib/content.ts.
 */
 export default function Home() {
   return (
@@ -27,8 +30,10 @@ export default function Home() {
         <Hero />
         <Opportunity />
         <Solution />
+        <Flight />
         <HowItWorks />
         <ParticipationModels />
+        <Flight />
         <Trust />
         <ProductPreview />
         <Vision />
@@ -38,6 +43,7 @@ export default function Home() {
       <Footer />
       <ChapterIndicator />
       <Reveal />
+      <ScrollFocus />
     </>
   );
 }
